@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>x</title>
+        <link rel="stylesheet" href="x.css">
+        <style>
+            body{
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                height: 100vh;
+                margin: 0;
+                background-color: azure;
+            }
+            .todo-header{
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+            }
+            .todo-area{
+                width: 260px;
+                cursor: pointer;
+            }
+            .list-container{
+                width: fit-content;
+            }
+            .list-area{
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                width: 100%;
+                width: 260px;
+                box-sizing: border-box;
+                text-align: left;
+                background-color: black;
+                color: white;
+                font-weight: bold;
+                
+            }
+            .add-button{
+                background-color: aquamarine;
+                border: dashed;
+                border-color: rgb(158, 160, 161);
+                margin-top: 2%;
+                cursor: pointer;
+            }
+            .delete-button{
+                background-color: brown;
+                color: aliceblue;
+                border-radius: 10%;
+                border-color: aliceblue;
+                cursor: pointer;
+            }
+
+        </style>
+    </head>
+
+    <body>
+        <div class="todo-header">
+            <input class="todo-area" onkeydown="addButtonEnter(event)" placeholder="todo name">
+            <button onclick="addButton();" class="add-button">add</button>
+        </div>
+        <div class="list-container">
+            <p class="list-area0 list-area"></p>
+        </div>
+
+        <script>
+                if (!localStorage.getItem('i')) {
+                    localStorage.setItem('i', '0');
+                }                
+                let todoArray = JSON.parse(localStorage.getItem('array')) || [];
+                let i = JSON.parse(localStorage.getItem('i')) || 0;
+                if(i !== 0){
+                    for(let z=1; z<=i; z++){
+                        if(!document.querySelector(`.list-area${z}`)){
+                            document.querySelector('.list-container').insertAdjacentHTML('beforeend', `<p class="list-area${z} list-area"></p>`);
+                        }
+                    }
+                    for(let z=0; z<=i; z++){
+                        document.querySelector(`.list-area${z}`).innerHTML = localStorage.getItem(`list-item${z}`);
+                    }
+                }
+            
+            function addButtonEnter(event){
+                if(event.key === 'Enter') addButton();
+            }
+
+            function addButton(){         
+                if(!document.querySelector('.todo-area').value)return;             
+                todoArray.push(document.querySelector('.todo-area').value);
+                document.querySelector(`.list-area${i}`).innerHTML=
+                `${todoArray[i]}
+                <button class="delete-button${i} delete-button" onclick="deleteTodo(${i});"
+                >delete</button>`;
+                if(!document.querySelector(`.list-area${i+1}`)){
+                    document.querySelector('.list-container').insertAdjacentHTML('beforeend', `<p class="list-area${i+1} list-area"></p>`);
+                }
+                i++;
+                document.querySelector('.todo-area').value = ''; 
+                localStorage.setItem('array', JSON.stringify(todoArray));
+                localStorage.setItem('i', JSON.stringify(i));
+                for(z=0; z<=i; z++){
+                    localStorage.setItem(`list-item${z}`, document.querySelector(`.list-area${z}`).innerHTML)
+                }             
+            }
+
+            function deleteTodo(k){
+                todoArray.splice(k,1);
+                renderList();
+                i=todoArray.length;
+                localStorage.setItem('array', JSON.stringify(todoArray));
+                localStorage.setItem('i', JSON.stringify(i));
+                for(let z=0; z<=i; z++){
+                    localStorage.setItem(`list-item${z}`, document.querySelector(`.list-area${z}`).innerHTML);
+                }
+            }
+            function renderList(){
+                for(z = 0; z<todoArray.length; z++){
+                    document.querySelector(`.list-area${z}`).innerHTML=
+                    `${todoArray[z]}
+                    <button class="delete-button${z} delete-button" onclick="deleteTodo(${z});"
+                    >delete</button>`;
+                    if(!document.querySelector(`.list-area${z+1}`)){
+                        document.querySelector('.list-container').insertAdjacentHTML('beforeend', `<p class="list-area${z+1} list-area"></p>`);
+                    }
+                }
+                for(let z = todoArray.length; z<=i; z++){
+                    let p = document.querySelector(`.list-area${z}`);
+                    if(p) p.innerHTML = '';
+                }
+            }
+            localStorage.setItem('array', JSON.stringify(todoArray));
+            localStorage.setItem('i', JSON.stringify(i));
+            for(z=0; z<=i; z++){
+                localStorage.setItem(`list-item${z}`, document.querySelector(`.list-area${z}`).innerHTML)
+            }          
+        </script>
+    </body>
+</html>
